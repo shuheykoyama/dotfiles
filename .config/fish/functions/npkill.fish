@@ -84,8 +84,8 @@ function npkill
         return 0
     end
 
-    # Use `command rm` to bypass the rm->trash alias (see functions/rm.fish)
-    # so the directories are deleted outright instead of moved to the Trash.
+    # `command rm` skips any rm function or alias, so the directories are deleted
+    # outright (never moved to the Trash).
     set -l i 0
     for t in $targets
         set i (math $i + 1)
