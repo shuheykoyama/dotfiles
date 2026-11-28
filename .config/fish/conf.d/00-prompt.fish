@@ -8,6 +8,22 @@
 # git background staying dark instead of turning yellow when dirty).
 set -q prompt_style; or set -g prompt_style tide-lean
 
+# Security override of Tide's functions/_tide_parent_dirs.fish. Upstream (v6.2.1 and earlier) calls
+# `string escape` without `--`, so a crafted directory name can pass it an option that changes the
+# escaping, and the result is run as code by the `fish -c` that renders the prompt. Defined here,
+# so Tide's file is never autoloaded and `fisher update` cannot revert the fix.
+# Remove once upstream passes `--`.
+function _tide_parent_dirs --on-variable PWD
+    set -g _tide_parent_dirs (
+        string escape -- (
+            for dir in (string split / -- $PWD)
+                set -fa parts $dir
+                string join / -- $parts
+            end
+        )
+    )
+end
+
 switch $prompt_style
     case tide-powerline
         source $__fish_config_dir/prompt.d/tide-powerline.fish
