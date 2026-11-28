@@ -36,19 +36,14 @@ if status is-interactive
     end
 end
 
-# general bin paths
-fish_add_path $HOME/.local/bin
-fish_add_path --path $HOME/go/bin
-fish_add_path "$HOME/bin"
-fish_add_path "$HOME/.cargo/bin"
-fish_add_path "$HOME/.antigravity/antigravity/bin"
+# pnpm
+set -gx PNPM_HOME "$HOME/Library/pnpm"
 
-# arch-specific paths (Intel: /usr/local, arm64: /opt/homebrew)
-if test (uname -m) = arm64
-    fish_add_path /opt/homebrew/opt/curl/bin
-else
-    fish_add_path /usr/local/opt/curl/bin
-end
+# bun
+set -gx BUN_INSTALL "$HOME/.bun"
+
+# Haskell (GHCup)
+set -q GHCUP_INSTALL_BASE_PREFIX[1]; or set GHCUP_INSTALL_BASE_PREFIX $HOME
 
 # Java - Not in use right now, so commenting out below.
 # set -gx _JAVA_OPTIONS "-Dfile.encoding=UTF-8"
@@ -56,22 +51,23 @@ end
 #     set -gx JAVA_HOME (/usr/libexec/java_home -v "20")
 # end
 
-# pnpm
-set -gx PNPM_HOME "$HOME/Library/pnpm"
-fish_add_path "$PNPM_HOME/bin"
-
-# bun
-set -gx BUN_INSTALL "$HOME/.bun"
-fish_add_path "$BUN_INSTALL/bin"
-fish_add_path "$HOME/.cache/.bun/bin"
-
-# Haskell (GHCup)
-set -q GHCUP_INSTALL_BASE_PREFIX[1]; or set GHCUP_INSTALL_BASE_PREFIX $HOME
-fish_add_path $HOME/.ghcup/bin
-fish_add_path $HOME/.cabal/bin
-
-# Google Cloud SDK
-fish_add_path $HOME/google-cloud-sdk/bin
+# bin paths, highest precedence first. They go into PATH itself (`--path`), never into the saved
+# fish_user_paths: this file alone defines them, and a shell started from another keeps the order it
+# inherits. Missing directories are ignored.
+set -l bin_paths $HOME/google-cloud-sdk/bin # Google Cloud SDK
+# arch-specific paths (Intel: /usr/local, arm64: /opt/homebrew)
+if test (uname -m) = arm64
+    set -a bin_paths /opt/homebrew/opt/curl/bin
+else
+    set -a bin_paths /usr/local/opt/curl/bin
+end
+set -a bin_paths $HOME/.ghcup/bin $HOME/.cabal/bin # Haskell
+set -a bin_paths $BUN_INSTALL/bin $HOME/.cache/.bun/bin # bun
+set -a bin_paths $HOME/.antigravity/antigravity/bin
+set -a bin_paths $HOME/.local/bin $HOME/.cargo/bin $HOME/bin
+set -a bin_paths $PNPM_HOME/bin # pnpm
+set -a bin_paths $HOME/go/bin
+fish_add_path --global --path $bin_paths
 
 # c / c++
 set -gx USE_CCACHE 1
@@ -141,25 +137,6 @@ if status is-interactive
 else if not set -q MISE_SHELL
     # Not started from an activated shell (a GUI app, launchd): shims still resolve mise's tools.
     fish_add_path --global --move --path $HOME/.local/share/mise/shims
-else
-    # Started from an activated shell. At startup fish moves $fish_user_paths ahead of the inherited
-    # PATH, which would let Homebrew's node or python shadow mise's: put those entries that landed
-    # before mise's last directory back right after it, keeping the rest of the order.
-    set -l mise_dirs (string match -- "$HOME/.local/share/mise/*" $PATH)
-    set -l reordered
-    set -l held
-    for dir in $PATH
-        if set -q mise_dirs[1]; and contains -- $dir $fish_user_paths
-            set -a held $dir
-        else
-            set -a reordered $dir
-            if test "$dir" = "$mise_dirs[-1]"
-                set -a reordered $held
-                set -e mise_dirs held
-            end
-        end
-    end
-    set PATH $reordered
 end
 
 # neovim
