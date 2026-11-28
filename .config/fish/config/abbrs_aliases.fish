@@ -79,7 +79,7 @@ abbr -a -c git b branch # List/create branches
 abbr -a -c git bm branch -m # Rename branch
 abbr -a -c git bu rev-parse --abbrev-ref --symbolic-full-name @{u} # Show upstream branch
 abbr -a -c git bv branch -vv # List branches with tracking info
-abbr -a -c git br browse # Open repo in browser
+abbr -a -c git br branch # List/create branches
 abbr -a -c git cl clone # Clone repository
 abbr -a -c git cp cherry-pick # Cherry-pick commits
 abbr -a -c git cpn cherry-pick -n # Cherry-pick without committing
