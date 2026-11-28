@@ -1,5 +1,6 @@
 set -x FZF_DEFAULT_COMMAND 'rg --files --hidden --follow --no-messages --glob "!.git" '
-set -x FZF_FIND_FILE_COMMAND $FZF_DEFAULT_COMMAND
+# __fzf_find_file evaluates this with $dir set to the directory typed before the cursor.
+set -x FZF_FIND_FILE_COMMAND "$FZF_DEFAULT_COMMAND -- \$dir | sed 's@^\./@@'"
 set -x FZF_DEFAULT_OPTS '--extended --cycle --select-1 --height 40% --reverse --border'
 set -x FZF_FIND_FILE_OPTS '--preview "bat --color=always --style=header,grid --line-range :100 {}"'
 set -x FZF_CTRL_R_OPTS "--preview 'echo {}' --preview-window down:3:hidden:wrap --bind '?:toggle-preview'"
