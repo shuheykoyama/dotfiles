@@ -1,8 +1,13 @@
 #!/usr/bin/env fish
 
+# Called by launch-editor (used by Vite and others) as: <file> [line] [column]
 set -l filename $argv[1]
 set -l line $argv[2]
 set -l column $argv[3]
 
+# line and column are placed in an Ex command, so accept digits only.
+string match -qr '^\d+$' -- "$line"; or set line 1
+string match -qr '^\d+$' -- "$column"; or set column 1
+
 echo "Opening $filename at line $line, column $column"
-$EDITOR "$filename:$line:$column"
+$EDITOR "+call cursor($line, $column)" -- $filename
