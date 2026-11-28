@@ -51,6 +51,14 @@ set -q GHCUP_INSTALL_BASE_PREFIX[1]; or set GHCUP_INSTALL_BASE_PREFIX $HOME
 #     set -gx JAVA_HOME (/usr/libexec/java_home -v "20")
 # end
 
+# PATH is defined only by this file: drop a saved fish_user_paths, left by an older setup or written
+# by an installer that ran `fish_add_path`. Only at a prompt, so the message is seen.
+if status is-interactive; and set -q --universal fish_user_paths
+    echo "config.fish: removing the saved fish_user_paths; add what you need to bin_paths:" >&2
+    printf '  %s\n' $fish_user_paths >&2
+    set --erase --universal fish_user_paths
+end
+
 # bin paths, highest precedence first. They go into PATH itself (`--path`), never into the saved
 # fish_user_paths: this file alone defines them, and a shell started from another keeps the order it
 # inherits. Missing directories are ignored.
