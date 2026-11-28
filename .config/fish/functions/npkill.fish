@@ -15,17 +15,26 @@ function npkill
         return 1
     end
 
-    set -l dirs (fd --hidden --no-ignore --prune --type d '^node_modules$' . 2>/dev/null)
+    # Paths are read NUL-separated so quotes and spaces survive. A tab or newline would break the
+    # line-based listing below (and could point the deletion elsewhere), so such paths are skipped.
+    set -l dirs
+    for dir in (fd --hidden --no-ignore --prune --type d -0 '^node_modules$' . 2>/dev/null | string split0)
+        if string match -qr '[\t\n]' -- $dir
+            echo "npkill: skipped (tab or newline in path): "(string escape -- $dir) >&2
+        else
+            set -a dirs $dir
+        end
+    end
     if test (count $dirs) -eq 0
         echo "No node_modules directories found."
         return 0
     end
 
     # Directories modified within 14 days are flagged as possibly still in use.
-    set -l recent (fd --hidden --no-ignore --prune --type d --changed-within 14d '^node_modules$' . 2>/dev/null)
+    set -l recent (fd --hidden --no-ignore --prune --type d --changed-within 14d -0 '^node_modules$' . 2>/dev/null | string split0)
 
     # Measure every node_modules in parallel (KB, numeric) sorted by size descending.
-    set -l entries (printf '%s\n' $dirs | xargs -P (getconf _NPROCESSORS_ONLN) -I{} du -sk {} | sort -rn)
+    set -l entries (string join0 -- $dirs | xargs -0 -n 1 -P (getconf _NPROCESSORS_ONLN) du -sk -- | sort -rn)
 
     # Build fzf rows as "<mark> <size><TAB><path>"; the path column (field 2) is
     # what we extract after selection and what the preview references via {2}.
@@ -40,7 +49,7 @@ function npkill
 
     # Preview runs under sh (--with-shell; fzf would otherwise use $SHELL, which is fish);
     # {2} is the path column (delimiter = TAB). `stat -f` is the macOS (BSD) form.
-    set -l preview 'p={2}; du -sh "$p"; echo; stat -f "Modified: %Sm" "$p"; echo; eza -la --color=always "$p" 2>/dev/null | head -20'
+    set -l preview 'p={2}; du -sh -- "$p"; echo; stat -f "Modified: %Sm" -- "$p"; echo; eza -la --color=always -- "$p" 2>/dev/null | head -20'
 
     set -l selected (printf '%s\n' $rows | fzf \
         --with-shell 'sh -c' \
@@ -92,7 +101,7 @@ function npkill
     set -l i 0
     for t in $targets
         set i (math $i + 1)
-        command rm -rf "$t"
+        command rm -rf -- "$t"
         printf '  [%d/%d] Deleted: %s\n' $i $n "$t"
     end
     set_color --bold green
