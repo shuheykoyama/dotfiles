@@ -77,14 +77,25 @@ set -gx CCACHE_DIR $HOME/.ccache
 set -l SSH_SECRETIVE_SSH_SOCK $HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
 test -e $SSH_SECRETIVE_SSH_SOCK && set -x SSH_AUTH_SOCK $SSH_SECRETIVE_SSH_SOCK
 
-# Homebrew: shellenv depends on the current environment, so do not cache it.
-set -l brew_bin /usr/local/bin/brew
+# What `brew shellenv fish` prints, written out so that brew is not started by every shell (see
+# Library/Homebrew/cmd/shellenv.sh). Like it, do nothing when Homebrew already leads PATH.
+set -l brew_prefix /usr/local
+set -l brew_repository /usr/local/Homebrew
 if test (uname -m) = arm64
-    set brew_bin /opt/homebrew/bin/brew
+    set brew_prefix /opt/homebrew
+    set brew_repository /opt/homebrew
 end
 
-if test -x "$brew_bin"
-    $brew_bin shellenv fish | source
+if test -x $brew_prefix/bin/brew; and test "$PATH[1] $PATH[2]" != "$brew_prefix/bin $brew_prefix/sbin"
+    set -gx HOMEBREW_PREFIX $brew_prefix
+    set -gx HOMEBREW_CELLAR $brew_prefix/Cellar
+    set -gx HOMEBREW_REPOSITORY $brew_repository
+    fish_add_path --global --move --path $brew_prefix/bin $brew_prefix/sbin
+    if test -n "$MANPATH"
+        set -gx MANPATH (string replace -r '^:*(.*?):*$' ':$1' -- "$MANPATH")
+    end
+    set -q INFOPATH; or set INFOPATH ''
+    set -gx INFOPATH $brew_prefix/share/info $INFOPATH
 end
 
 # macOS SDK of the selected developer directory, found without running xcrun at every startup.
