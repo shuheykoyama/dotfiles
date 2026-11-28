@@ -100,7 +100,6 @@ abbr -a -c git swc switch -c # Create and switch to new branch
 abbr -a -c git po push origin # Push to origin
 abbr -a -c git difff diff --word-diff # Show word-level diff
 abbr -a -c git cid log -n 1 --format=%H # Show latest commit ID
-abbr -a -c git clb clean-local-branches # Delete merged local branches
 abbr -a -c git id show -s --format=%H # Show commit ID
 abbr -a -c git co checkout # Checkout branch/files
 abbr -a -c git cob checkout -b # Create and checkout new branch
@@ -113,9 +112,6 @@ abbr -a ghp 'gh poi'
 abbr -a -c gh pco 'pr checkout'
 abbr -a -c gh pcr 'pr create'
 abbr -a gh-fork-sync "gh repo list --limit 200 --fork --json nameWithOwner --jq '.[].nameWithOwner' | xargs -n1 gh repo sync"
-
-# git extended
-abbr -a -c git pbr browse-pr
 
 # ghq
 abbr -a gg 'ghq get'
