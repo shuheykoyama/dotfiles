@@ -38,10 +38,12 @@ function npkill
         set -a rows (printf '%s %8s\t%s' $mark (__npkill_humanize $kb) $path)
     end
 
-    # Preview runs under sh; {2} is the path column (delimiter = TAB).
-    set -l preview 'p={2}; du -sh "$p"; echo; stat -c "Modified: %y" "$p"; echo; eza -la --color=always "$p" 2>/dev/null | head -20'
+    # Preview runs under sh (--with-shell; fzf would otherwise use $SHELL, which is fish);
+    # {2} is the path column (delimiter = TAB). `stat -f` is the macOS (BSD) form.
+    set -l preview 'p={2}; du -sh "$p"; echo; stat -f "Modified: %Sm" "$p"; echo; eza -la --color=always "$p" 2>/dev/null | head -20'
 
     set -l selected (printf '%s\n' $rows | fzf \
+        --with-shell 'sh -c' \
         --multi --ansi --layout=reverse \
         --delimiter='\t' --with-nth=1,2 \
         --bind 'space:toggle+down' \
