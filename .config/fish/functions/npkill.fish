@@ -44,6 +44,7 @@ function npkill
 
     set -l selected (printf '%s\n' $rows | fzf \
         --with-shell 'sh -c' \
+        --no-select-1 \
         --multi --ansi --layout=reverse \
         --delimiter='\t' --with-nth=1,2 \
         --bind 'space:toggle+down' \
