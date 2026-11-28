@@ -9,7 +9,6 @@ set -q XDG_CACHE_HOME || set -gx XDG_CACHE_HOME $HOME/.cache
 # define fish config paths
 set -g FISH_CONFIG_DIR $XDG_CONFIG_HOME/fish
 set -g FISH_CONFIG $FISH_CONFIG_DIR/config.fish
-set -g FISH_CACHE_DIR $XDG_CACHE_HOME/fish # not under /tmp: this cache is sourced, and anyone can create paths there
 
 # load user config (functions/ is auto-loaded by Fish)
 for file in $FISH_CONFIG_DIR/config/*.fish
@@ -88,7 +87,7 @@ if test -x "$brew_bin"
     $brew_bin shellenv fish | source
 end
 
-# Track Xcode and SDK changes without running xcrun at every startup.
+# macOS SDK of the selected developer directory, found without running xcrun at every startup.
 set -l xcode_dev
 
 if set -q DEVELOPER_DIR
@@ -105,140 +104,19 @@ if not test -d "$sdk_dir"
     set sdk_dir "$xcode_dev/SDKs"
 end
 
-set -l sdk_paths $sdk_dir/MacOSX*.sdk
-set -l xcode_state (string join '|' "$xcode_dev" $sdk_paths)
-
-# Track CLI locations and resolved symlinks as well as modification times.
-set -l init_tools direnv mise zoxide vivid jj
-set -l tool_paths
-set -l tool_executables
-
-for tool in $init_tools
-    set -l executable (command -s $tool)
-
-    if test -n "$executable"
-        set -l resolved (path resolve "$executable")
-        set -a tool_paths "$tool:$resolved"
-        set -a tool_executables "$resolved"
-    else
-        set -a tool_paths "$tool:"
-    end
+if test -d "$sdk_dir/MacOSX.sdk"
+    set -gx SDKROOT "$sdk_dir/MacOSX.sdk"
 end
 
-set -l tool_state (string join '|' $tool_paths)
-
-set -l CONFIG_CACHE "$FISH_CACHE_DIR/config.fish"
-set -l rebuild_cache false
-
-# Rebuild only when cached inputs have changed.
-if not test -f "$CONFIG_CACHE"; or test "$FISH_CONFIG" -nt "$CONFIG_CACHE"
-    set rebuild_cache true
-else
-    # Xcode selection or SDK inventory changed.
-    set -l cached_xcode_state (
-        string match -rg -m1 '^# xcode-state: (.*)$' < "$CONFIG_CACHE"
-    )
-    if test "$xcode_state" != "$cached_xcode_state"
-        set rebuild_cache true
-    end
-
-    # CLI installed, removed, or switched to another executable.
-    set -l cached_tool_state (
-        string match -rg -m1 '^# tool-state: (.*)$' < "$CONFIG_CACHE"
-    )
-    if test "$tool_state" != "$cached_tool_state"
-        set rebuild_cache true
-    end
-
-    # CLI executable updated in place.
-    for executable in $tool_executables
-        if test "$executable" -nt "$CONFIG_CACHE"
-            set rebuild_cache true
-            break
-        end
-    end
-
-    # Changes to sourced configuration or the helper function.
-    for file in $FISH_CONFIG_DIR/config/*.fish $FISH_CONFIG_DIR/functions/ensure_installed.fish
-        if test -f "$file"; and test "$file" -nt "$CONFIG_CACHE"
-            set rebuild_cache true
-            break
-        end
-    end
-end
-
-if test "$rebuild_cache" = true
-    mkdir -p "$FISH_CACHE_DIR"
-    set -l tmp_cache (mktemp -p "$FISH_CACHE_DIR")
-    set -l cache_ok true
-
-    if test -z "$tmp_cache"
-        echo "config cache: temporary file creation failed" >&2
-    else
-        # Store cache keys for comparison on subsequent startups.
-        printf '# xcode-state: %s\n' "$xcode_state" >"$tmp_cache"
-        or set cache_ok false
-        printf '# tool-state: %s\n' "$tool_state" >>"$tmp_cache"
-        or set cache_ok false
-
-        # Resolve the macOS SDK only when rebuilding the cache.
-        if set -l sdk_path (xcrun --sdk macosx --show-sdk-path)
-            if test -d "$sdk_path"
-                printf 'set -gx SDKROOT %s\n' (string escape --style=script -- "$sdk_path") >>"$tmp_cache"
-                or set cache_ok false
-            else
-                set cache_ok false
-            end
-        else
-            set cache_ok false
-        end
-
-        # Cache generated shell initialization code.
-        ensure_installed direnv hook fish >>"$tmp_cache"
-        or set cache_ok false
-
-        ensure_installed mise activate fish >>"$tmp_cache"
-        or set cache_ok false
-
-        ensure_installed zoxide init fish >>"$tmp_cache"
-        or set cache_ok false
-
-        # LS_COLORS is a value, so escape it before writing fish code.
-        if command -sq vivid
-            if set -l colors (ensure_installed vivid generate ansi-colorful)
-                if test -n "$colors"
-                    printf 'set -gx LS_COLORS %s\n' (string escape --style=script -- "$colors") >>"$tmp_cache"
-                    or set cache_ok false
-                else
-                    set cache_ok false
-                end
-            else
-                set cache_ok false
-            end
-        else
-            echo '# command vivid not found' >>"$tmp_cache"
-            or set cache_ok false
-        end
-
-        ensure_installed jj util completion fish >>"$tmp_cache"
-        or set cache_ok false
-
-        # Commit only valid, fully generated cache content.
-        if test "$cache_ok" = true; and fish -n "$tmp_cache"; and mv "$tmp_cache" "$CONFIG_CACHE"
-            set_color brmagenta --bold --underline
-            echo "config cache updated"
-            set_color normal
-        else
-            echo "config cache generation failed; previous cache retained" >&2
-        end
-    end
-end
-
-# Reuse the previous cache if regeneration failed.
-if test -f "$CONFIG_CACHE"
-    source "$CONFIG_CACHE"
-else
-    echo "config cache unavailable" >&2
+# Tool hooks are generated on every start rather than saved: `mise activate` writes the current PATH
+# into its output, so a saved copy replaces PATH in later shells. jj's completion ships with fish
+# and loads on demand.
+command -q direnv; and direnv hook fish | source
+command -q mise; and mise activate fish | source
+command -q zoxide; and zoxide init fish | source
+if command -q vivid
+    set -l colors (vivid generate ansi-colorful)
+    and set -gx LS_COLORS $colors
 end
 
 # neovim
