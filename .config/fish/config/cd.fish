@@ -4,9 +4,8 @@ function __ls_after_cd__on_variable_pwd --on-variable PWD
     end
 end
 
-# Replaces the ryoppippi/bdf.fish plugin's bdf (cd to a parent directory chosen with fzf). Upstream
-# fails when a path component starts with "-", splits paths at spaces, and previews with lsd.
-# Defined here so the plugin file is never autoloaded and `fisher update` cannot revert it.
+# bdf: cd to a parent directory chosen with fzf. It follows ryoppippi/bdf.fish, which fails when a
+# path component starts with "-", splits paths at spaces, and previews with lsd.
 function bdf --description 'cd to a parent directory chosen with fzf'
     test "$PWD" = /; and return
     set -q BDF_SELECTOR; or set -l BDF_SELECTOR fzf
