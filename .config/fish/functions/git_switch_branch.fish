@@ -1,8 +1,14 @@
 function git_switch_branch --description "Switch git branch using fzf"
     # `__fish_echo` prints below the command line and redraws the prompt; a plain echo from a key
     # binding is overwritten by the repaint.
-    if not git rev-parse --is-inside-work-tree >/dev/null 2>&1
+    set -l root (git rev-parse --show-toplevel 2>/dev/null)
+    or begin
         __fish_echo echo "git_switch_branch: not in a git repository"
+        return 1
+    end
+    # jj owns the working copy of its repositories, so switching with git is refused there.
+    if test -d $root/.jj
+        __fish_echo echo "git_switch_branch: this is a jj repository, use jj (e.g. jj new <bookmark>)"
         return 1
     end
 
