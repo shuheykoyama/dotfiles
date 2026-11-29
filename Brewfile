@@ -23,6 +23,7 @@ brew "ffmpeg"
 
 cask "ghostty"
 cask "numi"
+cask "karabiner-elements"
 cask "typewhisper"
 
 # Fonts
