@@ -126,5 +126,4 @@ abbr -a cls1 claude --dangerously-skip-permissions --model sonnet[1m]
 abbr -a cx codex
 
 # misc
-abbr -a n -f _na
 abbr -a path 'string join \n $PATH'
