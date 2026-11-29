@@ -6,6 +6,7 @@ brew "gh"
 brew "k1low/tap/git-wt", trusted: true
 brew "lazygit"
 brew "tig"
+brew "d-kuro/tap/gwq", trusted: true
 
 brew "neovim"
 brew "tree-sitter-cli"
@@ -15,7 +16,6 @@ brew "fd"
 brew "gnu-sed"
 brew "glow"
 brew "fzf"
-brew "d-kuro/tap/gwq", trusted: true
 brew "btop"
 brew "tree"
 brew "sqlite"
