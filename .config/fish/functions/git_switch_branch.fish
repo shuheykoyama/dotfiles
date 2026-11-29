@@ -21,8 +21,8 @@ function git_switch_branch --description "Switch git branch using fzf"
         fzf --height=40% --reverse --prompt="Switch to branch: ")
 
     if test -n "$branch"
-        git switch $branch
-        commandline -f repaint
+        # git's messages, errors included, stay visible above the redrawn prompt.
+        __fish_echo git switch $branch
     else
         commandline -f repaint
     end
