@@ -64,7 +64,7 @@ end
 # inherits. Missing directories are ignored.
 set -l bin_paths $HOME/google-cloud-sdk/bin # Google Cloud SDK
 # arch-specific paths (Intel: /usr/local, arm64: /opt/homebrew)
-if test (uname -m) = arm64
+if test -d /opt/homebrew
     set -a bin_paths /opt/homebrew/opt/curl/bin
 else
     set -a bin_paths /usr/local/opt/curl/bin
@@ -92,7 +92,7 @@ if status is-interactive; or not set -q MISE_SHELL
     # Library/Homebrew/cmd/shellenv.sh). Like it, do nothing when Homebrew already leads PATH.
     set -l brew_prefix /usr/local
     set -l brew_repository /usr/local/Homebrew
-    if test (uname -m) = arm64
+    if test -d /opt/homebrew
         set brew_prefix /opt/homebrew
         set brew_repository /opt/homebrew
     end
