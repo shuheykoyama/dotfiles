@@ -1,6 +1,7 @@
 [include]
 	path = ~/.config/git/delta/themes/kanagawa_dragon.gitconfig
 	path = ~/.config/git/delta/themes/solarized_osaka_dark.gitconfig
+	path = ~/.config/git/ghq.gitconfig
 [user]
 	name = shuheykoyama
 	email = shuheykoyama@gmail.com
@@ -42,7 +43,6 @@
 [commit]
 	gpgsign = true
 [ghq]
-	root = /Users/shuhey/ghq
 	user = shuheykoyama
 [filter "lfs"]
 	clean = git-lfs clean -- %f
