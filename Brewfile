@@ -22,6 +22,7 @@ brew "tre-command"
 brew "hyperfine"
 brew "sqlite"
 brew "ffmpeg"
+brew "mole"
 
 cask "ghostty"
 cask "karabiner-elements"
