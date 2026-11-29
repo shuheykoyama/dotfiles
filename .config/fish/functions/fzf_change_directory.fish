@@ -8,7 +8,11 @@ function _list_repo_directories
         | sort
     set -l scratch_directories $HOME/Developments/scratch/*/
     printf '%s\n' $HOME/.config $scratch_directories | string replace -r "^$HOME" '~'
-    ls -ad */ 2>/dev/null | perl -pe "s#^#$PWD/#" | grep -v \.git
+    # The directories directly below this one. A glob, so hidden ones (.git) are left out, names stay
+    # unquoted whatever `ls` is aliased to, and having none is not an error.
+    for directory in $PWD/*/
+        echo $directory
+    end
 end
 
 function _resolve_repo_directory --argument-names selection
