@@ -22,7 +22,6 @@ brew "sqlite"
 brew "ffmpeg"
 
 cask "ghostty"
-cask "numi"
 cask "karabiner-elements"
 cask "typewhisper"
 
@@ -30,3 +29,6 @@ cask "typewhisper"
 cask "font-plemol-jp-nf"
 cask "font-udev-gothic-nf"
 cask "font-hack-nerd-font"
+
+# Other tools
+cask "numi"
