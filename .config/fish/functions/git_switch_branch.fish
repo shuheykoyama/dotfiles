@@ -23,5 +23,7 @@ function git_switch_branch --description "Switch git branch using fzf"
     if test -n "$branch"
         git switch $branch
         commandline -f repaint
+    else
+        commandline -f repaint
     end
 end
