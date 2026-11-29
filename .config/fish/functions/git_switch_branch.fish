@@ -1,6 +1,8 @@
 function git_switch_branch --description "Switch git branch using fzf"
+    # `__fish_echo` prints below the command line and redraws the prompt; a plain echo from a key
+    # binding is overwritten by the repaint.
     if not git rev-parse --is-inside-work-tree >/dev/null 2>&1
-        echo "Not in a git repository"
+        __fish_echo echo "git_switch_branch: not in a git repository"
         return 1
     end
 
