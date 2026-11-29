@@ -4,6 +4,5 @@ function clean
     # mise
     type -q mise && mise prune
 
-    init
     exit
 end
