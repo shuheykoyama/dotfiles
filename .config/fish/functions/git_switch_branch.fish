@@ -4,8 +4,11 @@ function git_switch_branch --description "Switch git branch using fzf"
         return 1
     end
 
-    set -l branch (git branch -a --format='%(refname:short)' | \
-        sed 's|^origin/||' | \
+    # Full ref names, so that remotes' HEAD (shown as "origin") and a detached HEAD, neither of which
+    # `git switch` accepts, are not offered.
+    set -l branch (git for-each-ref --format='%(refname)' refs/heads refs/remotes | \
+        string match -v -r '^refs/remotes/[^/]+/HEAD$' | \
+        string replace -r '^refs/(heads|remotes/[^/]+)/' '' | \
         sort -u | \
         fzf --height=40% --reverse --prompt="Switch to branch: ")
 
