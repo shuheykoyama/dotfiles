@@ -28,3 +28,4 @@ cask "typewhisper"
 
 # Fonts
 cask "font-plemol-jp-nf"
+cask "font-udev-gothic-nf"
