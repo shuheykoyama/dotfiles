@@ -21,7 +21,7 @@ function _prompt_ghostty_theme --description 'Print the active Ghostty theme nam
         $bin +show-config 2>/dev/null | string replace -rf '^theme = (.*)$' '$1' | head -n 1 >$cache
     end
 
-    set -l theme (cat $cache)
+    read -l theme <$cache # builtin: this runs several times at every start
     # "light:X,dark:Y" follows the macOS appearance; the OS mode can change at any time, so resolve it live.
     if string match -rq '^light:(?<light>.*),dark:(?<dark>.*)$' -- $theme
         if test (defaults read -g AppleInterfaceStyle 2>/dev/null) = Dark
