@@ -33,7 +33,8 @@ function _fzf_change_directory
         commandline -r ''
         commandline -f repaint
     else
-        commandline ''
+        # Cancelled: keep whatever was typed.
+        commandline -f repaint
     end
 end
 
