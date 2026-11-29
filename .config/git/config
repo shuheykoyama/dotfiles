@@ -38,6 +38,7 @@
 	bd = branch -d
 	co = checkout
 	cb = checkout -b
+	root = rev-parse --show-toplevel
 [gpg]
 	format = ssh
 [commit]
