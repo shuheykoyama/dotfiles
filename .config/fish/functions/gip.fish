@@ -1,4 +1,4 @@
 function gip
-    curl -s http://ipecho.net/plain
-    echo
+    curl -fsS https://ipecho.net/plain
+    and echo
 end
