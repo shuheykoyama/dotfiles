@@ -1,24 +1,28 @@
-# `-g` matters: without a scope, `set -x` rewrites a same-named universal variable at every start.
-set -gx FZF_DEFAULT_COMMAND 'rg --files --hidden --follow --no-messages --glob "!.git" '
-# __fzf_find_file evaluates this with $dir set to the directory typed before the cursor.
-set -gx FZF_FIND_FILE_COMMAND "$FZF_DEFAULT_COMMAND -- \$dir | sed 's@^\./@@'"
-set -gx FZF_DEFAULT_OPTS '--extended --cycle --select-1 --height 40% --reverse --border'
-set -gx FZF_FIND_FILE_OPTS '--preview "bat --color=always --style=header,grid --line-range :100 {}"'
-# Read by __fzf_reverse_isearch (ctrl-r): `?` shows the whole selected command.
-set -gx FZF_REVERSE_ISEARCH_OPTS "--preview 'echo {}' --preview-window down:3:hidden:wrap --bind '?:toggle-preview'"
-set -gx FZF_LEGACY_KEYBINDINGS 0
-set -gx FZF_COMPLETION_TRIGGER '**'
-set -gx FZF_DEFAULT_OPTS_FILE $HOME/.config/fzf/config
+# fzf for fish is PatrickF1/fzf.fish plus the functions bound in fish_user_key_bindings.
 
-# Colours follow the Ghostty theme. fzf/config holds the Kanagawa Dragon colours (it is also what zsh and
-# any shell without detection get). Solarized Dark - Vivid uses solarized-osaka.nvim's colours, from its
+# fzf.fish's file search (ctrl-o) also lists dot files.
+set -g fzf_fd_opts --hidden --exclude .git
+
+# Colours follow the Ghostty theme. Solarized Dark - Vivid uses solarized-osaka.nvim's colours, from its
 # extras/fzf/solarized_osaka_dark.sh without bg and gutter, which would paint an opaque block over the
-# translucent terminal. --color=dark resets the base scheme and drops the colours from fzf/config.
+# translucent terminal. Otherwise they are the Kanagawa Dragon colours of fzf/config, which zsh reads.
+set -e FZF_DEFAULT_OPTS_FILE # inherited from zsh, it would add that file's layout options
 switch (_prompt_ghostty_theme)
     case 'Solarized Dark - Vivid'
-        set -gx FZF_DEFAULT_OPTS "$FZF_DEFAULT_OPTS --color=dark \
+        set -gx FZF_DEFAULT_OPTS "--color=dark \
             --color=bg+:#002c38 --color=border:#063540 --color=fg:#9eabac --color=header:#c94c16 \
             --color=hl+:#c94c16 --color=hl:#c94c16 --color=info:#637981 --color=marker:#c94c16 \
             --color=pointer:#c94c16 --color=prompt:#c94c16 --color=query:#9eabac:regular \
             --color=scrollbar:#063540 --color=separator:#063540 --color=spinner:#c94c16"
+    case '*'
+        set -gx FZF_DEFAULT_OPTS '--color=16,border:#625e5a,bg+:#282727'
+end
+
+# fzf.fish applies its own look only while FZF_DEFAULT_OPTS is unset, and the colours set it. This is
+# the plugin's _fzf_wrapper (v11.0) with the colours added after its defaults; defined here, the
+# plugin's file is never autoloaded.
+function _fzf_wrapper --description "Run fzf with fzf.fish's defaults and the theme colours"
+    set -f --export SHELL (command --search fish)
+    set -f --export FZF_DEFAULT_OPTS "--cycle --layout=reverse --border --height=90% --preview-window=wrap --marker=\"*\" $FZF_DEFAULT_OPTS"
+    fzf $argv
 end
