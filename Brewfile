@@ -19,6 +19,7 @@ brew "fzf"
 brew "btop"
 brew "tree"
 brew "tre-command"
+brew "hyperfine"
 brew "sqlite"
 brew "ffmpeg"
 
