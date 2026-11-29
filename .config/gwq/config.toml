@@ -1,0 +1,7 @@
+[worktree]
+basedir = "~/Developments/repos"
+auto_mkdir = true
+
+[naming]
+template = "{{.Host}}/{{.Owner}}/{{.Repository}}@{{.Branch}}"
+

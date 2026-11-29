@@ -15,6 +15,7 @@ brew "fd"
 brew "gnu-sed"
 brew "glow"
 brew "fzf"
+brew "d-kuro/tap/gwq", trusted: true
 brew "btop"
 brew "tree"
 brew "sqlite"
