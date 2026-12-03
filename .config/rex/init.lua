@@ -2,3 +2,4 @@
 -- Each file beside this one holds one concern; add new ones here.
 
 require("keybindings")
+require("open_directory")
