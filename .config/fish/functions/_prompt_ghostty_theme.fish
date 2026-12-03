@@ -1,8 +1,27 @@
-function _prompt_ghostty_theme --description 'Print the active Ghostty theme name (cached on the config mtime)'
+function _prompt_ghostty_theme --description 'Print the active terminal theme name: Ghostty or Rex (cached on the config mtime)'
+    set -l cache_dir (set -q XDG_CACHE_HOME; and echo $XDG_CACHE_HOME; or echo $HOME/.cache)/fish-prompt
+
+    # Rex keeps its theme in its own preferences, not in Ghostty's config, and exports no GHOSTTY_* variables.
+    # shortcut: only the dark theme is read (a light appearance is ignored), handle the light theme if it is ever used.
+    if test "$TERM_PROGRAM" = rex
+        set -l cache $cache_dir/rex-theme
+        set -l plist $HOME/Library/Preferences/com.superlogical.rex.plist
+        if not test -f $cache; or test $plist -nt $cache
+            command -q jq; or return 0
+            mkdir -p $cache_dir
+            # The key names contain a dot, which plutil's key path needs escaped. customThemes is base64 JSON.
+            set -l id (plutil -extract 'Workspace\.darkThemeID' raw -o - $plist 2>/dev/null)
+            plutil -extract 'Workspace\.customThemes' raw -o - $plist 2>/dev/null | base64 -d 2>/dev/null \
+                | jq -r --arg id "$id" '.[] | select(.id == $id) | .name' 2>/dev/null | head -n 1 >$cache
+        end
+        read -l theme <$cache
+        echo $theme
+        return 0
+    end
+
     # Ghostty exports GHOSTTY_RESOURCES_DIR; herdr/tmux inside it keep inheriting it.
     set -q GHOSTTY_RESOURCES_DIR; or return 0
 
-    set -l cache_dir (set -q XDG_CACHE_HOME; and echo $XDG_CACHE_HOME; or echo $HOME/.cache)/fish-prompt
     set -l cache $cache_dir/ghostty-theme
     set -l cfg_home (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)
 
