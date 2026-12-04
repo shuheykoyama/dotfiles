@@ -5,8 +5,7 @@ set -g fzf_fd_opts --hidden --exclude .git
 
 # Colours follow the Ghostty theme. Solarized Dark - Vivid uses solarized-osaka.nvim's colours, from its
 # extras/fzf/solarized_osaka_dark.sh without bg and gutter, which would paint an opaque block over the
-# translucent terminal. Otherwise they are the Kanagawa Dragon colours of fzf/config, which zsh reads.
-set -e FZF_DEFAULT_OPTS_FILE # inherited from zsh, it would add that file's layout options
+# translucent terminal. Otherwise they are the Kanagawa Dragon colours.
 switch (_prompt_ghostty_theme)
     case 'Solarized Dark - Vivid'
         set -gx FZF_DEFAULT_OPTS "--color=dark \
