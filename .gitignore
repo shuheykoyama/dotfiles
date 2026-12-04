@@ -16,9 +16,6 @@
 # WezTerm
 .config/wezterm/
 
-# tmux
-.config/tmux/
-
 # Rio
 .config/rio/
 
