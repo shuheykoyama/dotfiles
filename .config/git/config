@@ -4,7 +4,7 @@
 	path = ~/.config/git/ghq.gitconfig
 [user]
 	name = shuheykoyama
-	email = shuheykoyama@gmail.com
+	email = 114296295+shuheykoyama@users.noreply.github.com
 	signingkey = /Users/shuhey/.ssh/id_ed25519_github
 [core]
 	excludesfile = ~/.gitignore

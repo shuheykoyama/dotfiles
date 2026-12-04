@@ -2,7 +2,7 @@
 
 [user]
 name = "shuheykoyama"
-email = "shuheykoyama@gmail.com"
+email = "114296295+shuheykoyama@users.noreply.github.com"
 
 # Sign every commit jj creates or rewrites with the same SSH key git uses. A private key path works
 # without an agent. Signatures are not verified locally (no allowed-signers file); GitHub verifies them.
