@@ -65,7 +65,6 @@ else
 end
 set -a bin_paths $HOME/.ghcup/bin $HOME/.cabal/bin # Haskell
 set -a bin_paths $BUN_INSTALL/bin $HOME/.cache/.bun/bin # bun
-set -a bin_paths $HOME/.antigravity/antigravity/bin
 set -a bin_paths $HOME/.local/bin $HOME/.cargo/bin $HOME/bin
 set -a bin_paths $PNPM_HOME/bin # pnpm
 set -a bin_paths $HOME/go/bin
