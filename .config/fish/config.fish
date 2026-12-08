@@ -45,12 +45,6 @@ set -gx BUN_INSTALL "$HOME/.bun"
 # Haskell (GHCup)
 set -q GHCUP_INSTALL_BASE_PREFIX[1]; or set GHCUP_INSTALL_BASE_PREFIX $HOME
 
-# Java - Not in use right now, so commenting out below.
-# set -gx _JAVA_OPTIONS "-Dfile.encoding=UTF-8"
-# if type -q /usr/libexec/java_home
-#     set -gx JAVA_HOME (/usr/libexec/java_home -v "20")
-# end
-
 # PATH is defined only by this file: drop a saved fish_user_paths, left by an older setup or written
 # by an installer that ran `fish_add_path`. Only at a prompt, so the message is seen.
 if status is-interactive; and set -q --universal fish_user_paths
