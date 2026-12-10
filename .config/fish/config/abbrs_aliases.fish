@@ -6,7 +6,7 @@ alias ls 'eza --icons'
 abbr -a ll 'ls -hl'
 abbr -a la 'ls -hlA'
 abbr -a lt 'ls --tree'
-abbr -a lg 'ls -hlFg'
+abbr -a lg 'ls -hlF --git'
 abbr -a cdr 'cd -- (git root)'
 abbr -a sed gsed
 abbr -a sc "source $FISH_CONFIG"
