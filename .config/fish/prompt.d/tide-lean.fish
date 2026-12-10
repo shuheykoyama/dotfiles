@@ -95,5 +95,34 @@ set -g tide_java_icon ''
 set -g tide_php_icon ''
 set -g tide_ruby_icon ''
 
+# ---- values Tide's configure step keeps in universal variables ----
+# Set here too, so that a machine without fish_variables renders the same prompt.
+set -g tide_character_icon ❯
+set -g tide_character_vi_icon_default ❮
+set -g tide_character_vi_icon_replace ▶
+set -g tide_character_vi_icon_visual V
+set -g tide_context_always_display false
+set -g tide_context_bg_color 303030
+set -g tide_context_color_default D7AF87
+set -g tide_context_color_root D7AF00
+set -g tide_context_color_ssh D7AF87
+set -g tide_context_hostname_parts 1
+set -g tide_git_truncation_strategy
+set -g tide_jobs_bg_color 303030
+set -g tide_jobs_color 5FAF00
+set -g tide_jobs_icon 
+set -g tide_jobs_number_threshold 1000
+set -g tide_prompt_color_frame_and_connection 6C6C6C
+set -g tide_prompt_color_separator_same_color 949494
+set -g tide_prompt_icon_connection ' '
+set -g tide_prompt_min_cols 34
+set -g tide_pwd_markers .bzr .citc .git .hg .node-version .python-version .ruby-version .shorten_folder_marker .svn .terraform bun.lockb Cargo.toml composer.json CVS go.mod package.json build.zig
+set -g tide_status_bg_color 303030
+set -g tide_status_bg_color_failure 303030
+set -g tide_status_color 5FAF00
+set -g tide_status_color_failure D70000
+set -g tide_status_icon ✔
+set -g tide_status_icon_failure ✘
+
 # apply shared _tide_pwd override (bold-leak fix)
 source $__fish_config_dir/prompt.d/tide-common.fish

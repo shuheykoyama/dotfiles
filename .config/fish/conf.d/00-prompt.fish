@@ -8,6 +8,10 @@
 # git background staying dark instead of turning yellow when dirty).
 set -q prompt_style; or set -g prompt_style tide-lean
 
+# Without fish_key_bindings Tide's prompt character shows its vi-mode icon, which is what a shell
+# starts with when fish_variables is missing (a new machine).
+set -q fish_key_bindings; or set -g fish_key_bindings fish_default_key_bindings
+
 # Security override of Tide's functions/_tide_parent_dirs.fish. Upstream (v6.2.1 and earlier) calls
 # `string escape` without `--`, so a crafted directory name can pass it an option that changes the
 # escaping, and the result is run as code by the `fish -c` that renders the prompt. Defined here,
