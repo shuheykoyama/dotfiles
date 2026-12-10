@@ -37,6 +37,7 @@ return {
         "pyrefly",
         "ruff",
         "bash-language-server",
+        "fish-lsp",
         "clangd",
         "clang-format",
         "sqruff",
