@@ -6,7 +6,7 @@ function fzf_switch_worktree
             | cut -f2
     )
     if test -n "$worktree_path"
-        builtin cd $worktree_path
+        cd $worktree_path
         commandline -r ''
     end
     commandline -f repaint

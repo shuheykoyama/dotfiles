@@ -29,7 +29,7 @@ end
 function _fzf_change_directory
     fzf --layout reverse | read -l selection
     if test -n "$selection"; and set -l directory (_resolve_repo_directory $selection)
-        builtin cd $directory
+        cd $directory
         commandline -r ''
         commandline -f repaint
     else
