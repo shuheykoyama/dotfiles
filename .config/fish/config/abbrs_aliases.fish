@@ -123,6 +123,3 @@ abbr -a clo claude --dangerously-skip-permissions --model opus
 abbr -a cls claude --dangerously-skip-permissions --model sonnet
 abbr -a cls1 claude --dangerously-skip-permissions --model sonnet[1m]
 abbr -a cx codex
-
-# misc
-abbr -a path 'string join \n $PATH'
